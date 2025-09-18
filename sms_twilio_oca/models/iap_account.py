@@ -42,7 +42,9 @@ class IapAccount(models.Model):
     twilio_test_auth_token = fields.Char(string="Twilio TEST Auth Token")
     twilio_account_sid = fields.Char(string="Twilio Account SID")
     twilio_auth_token = fields.Char()
-    twilio_number_id = fields.Many2one("twilio.phone.number", string="Twilio Number")
+    twilio_number_id = fields.Many2one(
+        "twilio.oca.phone.number", string="Twilio Number"
+    )
 
     twilio_balance_account = fields.Char(
         string="Account Balance", compute="_compute_balance_twilio"
@@ -75,10 +77,10 @@ class IapAccount(models.Model):
                 client = item.get_twilio_client()
                 phone_numbers = client.incoming_phone_numbers.list()
                 for phone in phone_numbers:
-                    if not self.env["twilio.phone.number"].search(
+                    if not self.env["twilio.oca.phone.number"].search(
                         [("sid", "=", phone.sid)]
                     ):
-                        self.env["twilio.phone.number"].sudo().create(
+                        self.env["twilio.oca.phone.number"].sudo().create(
                             {
                                 "name": phone.friendly_name,
                                 "phone_number": phone.phone_number,
@@ -88,9 +90,11 @@ class IapAccount(models.Model):
                         )
                 if not (
                     self.twilio_production_env
-                    and self.env["twilio.phone.number"].search([("sid", "=", "test")])
+                    and self.env["twilio.oca.phone.number"].search(
+                        [("sid", "=", "test")]
+                    )
                 ):
-                    self.env["twilio.phone.number"].sudo().create(
+                    self.env["twilio.oca.phone.number"].sudo().create(
                         {
                             "name": "TEST Phone",
                             "phone_number": "+15005550006",
@@ -126,7 +130,7 @@ class IapAccount(models.Model):
     def onchange_twilio_production_env(self):
         if self.twilio_production_env:
             if not self.twilio_number_id or self.twilio_number_id == self.env[
-                "twilio.phone.number"
+                "twilio.oca.phone.number"
             ].search([("sid", "=", "test")]):
                 raise UserError(
                     self.env._(

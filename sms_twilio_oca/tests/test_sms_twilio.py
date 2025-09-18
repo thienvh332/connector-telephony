@@ -61,14 +61,14 @@ class TestSmsTwilio(BaseCommon):
             mock_incoming_phone_numbers.list.return_value = mock_phone_numbers
             self.iap_account.retrieve_phone_numbers()
 
-            phone_number = self.env["twilio.phone.number"].search(
+            phone_number = self.env["twilio.oca.phone.number"].search(
                 [("name", "=", "Test Number")]
             )
             self.assertEqual(len(phone_number), 1)
             self.assertEqual(phone_number.phone_number, "+1234567890")
             self.assertEqual(phone_number.sid, "PN1234567890")
 
-            test_number = self.env["twilio.phone.number"].search(
+            test_number = self.env["twilio.oca.phone.number"].search(
                 [("name", "=", "TEST Phone")]
             )
             self.assertEqual(len(test_number), 1)
@@ -85,7 +85,7 @@ class TestSmsTwilio(BaseCommon):
         with patch.object(
             self.iap_account.__class__, "get_twilio_client", return_value=mock_client
         ):
-            test_number = self.env["twilio.phone.number"].create(
+            test_number = self.env["twilio.oca.phone.number"].create(
                 {
                     "name": "Test Phone",
                     "sid": "test",

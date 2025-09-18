@@ -6,7 +6,7 @@ from odoo import fields, models
 
 
 class TwilioPhoneNumber(models.Model):
-    _name = "twilio.phone.number"
+    _name = "twilio.oca.phone.number"
     _description = "Twilio Phone Number"
 
     name = fields.Char(string="Friendly Name")
